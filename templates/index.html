@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OCD Thought Tracker</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 50px;
+            color: #333;
+            position: relative;
+            overflow: hidden; /* so flowers don’t scroll */
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-weight: 400;
+            color: #4b5563;
+            text-align: center;
+            animation: fadeIn 1.5s ease-in;
+            font-size: 28px;
+        }
+
+        h1 span.flower {
+            font-size: 28px;
+            margin: 0 5px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            width: 420px;
+            max-width: 90%;
+            animation: fadeIn 2s ease-in;
+            position: relative;
+            z-index: 2;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            resize: none;
+            margin-bottom: 15px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        textarea:focus {
+            border: 2px solid #90cdf4;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background-color: #a3d9ff;
+            color: #1e3a8a;
+            transition: 0.4s;
+        }
+
+        button:hover {
+            background-color: #90c7f8;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+            animation-delay: 0.5s;
+        }
+
+        .positive { background-color: #d8f3dc; color: #1b4332; }
+        .low { background-color: #fff3e0; color: #7b5e57; }
+        .medium { background-color: #ffe5d9; color: #7c3c2b; }
+        .high { background-color: #f8d7da; color: #842029; }
+
+        .triggers {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #555;
+            text-align: left;
+        }
+
+        .triggers span {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 4px 8px;
+            border-radius: 8px;
+            margin: 2px;
+            font-size: 13px;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Floating flowers around card */
+        .floating-flower {
+            position: absolute;
+            font-size: 25px;
+            opacity: 0.35; /* brighter than before */
+            animation: float 5s ease-in-out infinite alternate;
+        }
+
+        /* Slightly pulsing & moving */
+        @keyframes float {
+            0% { transform: translateY(0px) translateX(0px) rotate(0deg) scale(0.95);}
+            50% { transform: translateY(-10px) translateX(5px) rotate(15deg) scale(1.05);}
+            100% { transform: translateY(0px) translateX(0px) rotate(0deg) scale(0.95);}
+        }
+
+        /* Color variation for flowers */
+        .floating-flower:nth-child(1) { color: #f9c2ff; } /* soft pink */
+        .floating-flower:nth-child(2) { color: #fff7a8; } /* soft yellow */
+        .floating-flower:nth-child(3) { color: #ffb3a7; } /* soft peach */
+        .floating-flower:nth-child(4) { color: #f9c2ff; }
+        .floating-flower:nth-child(5) { color: #fff7a8; }
+    </style>
+</head>
+<body>
+    <!-- Floating flowers -->
+    <span class="floating-flower" style="top:10%; left:5%;">🌸</span>
+    <span class="floating-flower" style="top:30%; right:10%;">🌼</span>
+    <span class="floating-flower" style="top:60%; left:15%;">🌺</span>
+    <span class="floating-flower" style="top:50%; right:5%;">🌸</span>
+    <span class="floating-flower" style="top:80%; left:20%;">🌼</span>
+
+    <div class="card">
+        <h1><span class="flower">🌸</span>OCD Thought Tracker<span class="flower">🌼</span></h1>
+
+        <form method="POST">
+            <textarea name="thought" placeholder="Type your thought here..." required></textarea>
+            <button type="submit">Analyze</button>
+        </form>
+
+        {% if result %}
+            <div class="result 
+                {% if 'POSITIVE' in result %}positive{% elif 'LOW' in result %}low{% elif 'MEDIUM' in result %}medium{% else %}high{% endif %}">
+                {{ result|safe }}
+            </div>
+            <div class="result">
+                Suggestion: {{ suggestion }}
+            </div>
+
+            {% if physical_triggers %}
+                <div class="triggers">
+                    <strong>Physical Triggers:</strong>
+                    {% for t in physical_triggers %}
+                        <span>{{ t }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if mental_triggers %}
+                <div class="triggers">
+                    <strong>Mental Triggers:</strong>
+                    {% for t in mental_triggers %}
+                        <span>{{ t }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
